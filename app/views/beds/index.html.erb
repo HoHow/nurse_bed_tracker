@@ -1,0 +1,97 @@
+<% content_for :title, "病床管理" %>
+
+<div class="container mt-4">
+  <% if notice %>
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+      <%= notice %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  <% end %>
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">
+      <i class="bi bi-bed text-primary"></i>
+      病床管理
+    </h1>
+    <%= link_to new_bed_path, class: "btn btn-primary" do %>
+      <i class="bi bi-plus-circle"></i> 新增病床
+    <% end %>
+  </div>
+
+  <div class="row">
+    <% @beds.each do |bed| %>
+      <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title text-primary">
+              <i class="bi bi-bed"></i>
+              <%= bed.bed_number %>
+            </h5>
+            <p class="card-text text-muted">
+              <strong>房間：</strong><%= bed.room.room_number %>
+            </p>
+            <p class="card-text text-muted">
+              <strong>樓層：</strong><%= bed.room.floor.name %>
+            </p>
+            
+            <div class="text-center mb-3">
+              <span class="badge bg-<%= bed.status_color %> fs-6">
+                <%= bed.status_text %>
+              </span>
+            </div>
+            
+            <!-- 病人資料摘要 -->
+            <% if bed.has_patient_info? %>
+              <div class="border rounded p-3 bg-light mb-3">
+                <h6 class="text-success mb-2">
+                  <i class="bi bi-person"></i> 病人資料
+                </h6>
+                <p class="mb-1"><strong>姓名：</strong><%= bed.patient.name %></p>
+                <p class="mb-1"><strong>ID：</strong><%= bed.patient.patient_id %></p>
+                <p class="mb-1"><strong>科別：</strong><%= bed.patient.department_text %></p>
+                <p class="mb-0"><strong>主治醫師：</strong><%= bed.patient.primary_doctor %></p>
+              </div>
+            <% else %>
+              <div class="border rounded p-3 bg-light mb-3">
+                <div class="text-muted text-center">
+                  <i class="bi bi-person"></i>
+                  <small>尚無病人資料</small>
+                </div>
+              </div>
+            <% end %>
+            
+            <div class="d-flex flex-wrap gap-2">
+              <%= link_to bed_path(bed), class: "btn btn-outline-primary btn-sm" do %>
+                <i class="bi bi-eye"></i> 查看
+              <% end %>
+              
+              <%= link_to edit_bed_path(bed), class: "btn btn-outline-warning btn-sm" do %>
+                <i class="bi bi-pencil"></i> 編輯
+              <% end %>
+              
+              <%= link_to bed_path(bed), 
+                  method: :delete, 
+                  data: { 
+                    confirm: '你確定要刪除這個病床嗎？',
+                    turbo_method: :delete
+                  }, 
+                  class: "btn btn-outline-danger btn-sm" do %>
+                <i class="bi bi-trash"></i> 刪除
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <% if @beds.empty? %>
+    <div class="text-center py-5">
+      <div class="text-muted">
+        <i class="bi bi-bed display-1"></i>
+        <h3 class="mt-3">尚無病床資料</h3>
+        <p class="lead">點擊上方按鈕新增第一個病床</p>
+      </div>
+    </div>
+  <% end %>
+</div> 

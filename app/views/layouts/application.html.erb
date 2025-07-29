@@ -17,12 +17,80 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
   <body>
-    <%= yield %>
+    <!-- 導航欄 -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+      <div class="container">
+        <%= link_to root_path, class: "navbar-brand d-flex align-items-center" do %>
+          <i class="bi bi-hospital me-2"></i>
+          <span>護理病床追蹤系統</span>
+        <% end %>
+        
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item">
+              <%= link_to floors_path, class: "nav-link #{'active' if controller_name == 'floors'}" do %>
+                <i class="bi bi-building me-1"></i>樓層管理
+              <% end %>
+            </li>
+            <li class="nav-item">
+              <%= link_to rooms_path, class: "nav-link #{'active' if controller_name == 'rooms'}" do %>
+                <i class="bi bi-door-open me-1"></i>病房管理
+              <% end %>
+            </li>
+            <li class="nav-item">
+              <%= link_to beds_path, class: "nav-link #{'active' if controller_name == 'beds'}" do %>
+                <i class="bi bi-bed me-1"></i>病床管理
+              <% end %>
+            </li>
+            <li class="nav-item">
+              <%= link_to patients_path, class: "nav-link #{'active' if controller_name == 'patients'}" do %>
+                <i class="bi bi-people me-1"></i>病人資料
+              <% end %>
+            </li>
+            <li class="nav-item">
+              <%= link_to nursing_records_path, class: "nav-link #{'active' if controller_name == 'nursing_records'}" do %>
+                <i class="bi bi-clipboard2-pulse me-1"></i>護理記錄
+              <% end %>
+            </li>
+            <li class="nav-item">
+              <%= link_to nursing_appointments_path, class: "nav-link #{'active' if controller_name == 'nursing_appointments'}" do %>
+                <i class="bi bi-calendar-check me-1"></i>護理預約
+              <% end %>
+            </li>
+          </ul>
+          
+          <ul class="navbar-nav">
+            <li class="nav-item">
+              <%= link_to root_path, class: "nav-link" do %>
+                <i class="bi bi-house me-1"></i>回到首頁
+              <% end %>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- 主要內容 -->
+    <main>
+      <%= yield %>
+    </main>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   </body>
 </html>

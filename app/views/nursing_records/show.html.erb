@@ -1,0 +1,143 @@
+<% content_for :title, "護理記錄詳情" %>
+
+<div class="container mt-4">
+  <% if notice %>
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+      <%= notice %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  <% end %>
+
+  <div class="row">
+    <!-- 基本資料 -->
+    <div class="col-md-4">
+      <div class="card shadow-sm mb-4">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="bi bi-clipboard2-pulse text-primary"></i>
+            基本資料
+          </h5>
+        </div>
+        <div class="card-body">
+          <h5 class="text-primary"><%= @nursing_record.record_type_text %></h5>
+          <p><strong>病床：</strong><%= @nursing_record.bed.bed_number %></p>
+          <p><strong>病人：</strong><%= @nursing_record.patient.name %></p>
+          <p><strong>護理師：</strong><%= @nursing_record.nurse_name %></p>
+          <p><strong>查床時間：</strong><%= @nursing_record.check_time_display %></p>
+          
+          <div class="text-center mt-3">
+            <span class="badge bg-<%= @nursing_record.record_type_color %> fs-6 p-3">
+              <%= @nursing_record.record_type_text %>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 護理記錄 -->
+    <div class="col-md-8">
+      <div class="card shadow-sm mb-4">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="bi bi-heart-pulse text-success"></i>
+            護理記錄
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <h6 class="text-success">生命徵象</h6>
+              <p><%= @nursing_record.vital_signs.present? ? @nursing_record.vital_signs : '未記錄' %></p>
+            </div>
+            <div class="col-md-6">
+              <h6 class="text-info">病人狀況</h6>
+              <span class="badge bg-<%= @nursing_record.patient_condition_color %> fs-6">
+                <%= @nursing_record.patient_condition_text %>
+              </span>
+            </div>
+          </div>
+          
+          <div class="row mt-3">
+            <div class="col-md-4">
+              <h6 class="text-warning">給藥記錄</h6>
+              <p><%= @nursing_record.medication_given.present? ? @nursing_record.medication_given : '無' %></p>
+            </div>
+            <div class="col-md-4">
+              <h6 class="text-danger">注射記錄</h6>
+              <p><%= @nursing_record.injection_given.present? ? @nursing_record.injection_given : '無' %></p>
+            </div>
+            <div class="col-md-4">
+              <h6 class="text-primary">治療記錄</h6>
+              <p><%= @nursing_record.treatment_given.present? ? @nursing_record.treatment_given : '無' %></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 備註 -->
+  <% if @nursing_record.notes.present? || @nursing_record.special_notes.present? %>
+    <div class="row">
+      <% if @nursing_record.notes.present? %>
+        <div class="col-md-6">
+          <div class="card shadow-sm mb-4">
+            <div class="card-header">
+              <h5 class="mb-0">
+                <i class="bi bi-sticky text-info"></i>
+                一般備註
+              </h5>
+            </div>
+            <div class="card-body">
+              <div class="border rounded p-3 bg-light">
+                <%= simple_format(@nursing_record.notes) %>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+      
+      <% if @nursing_record.special_notes.present? %>
+        <div class="col-md-6">
+          <div class="card shadow-sm mb-4">
+            <div class="card-header">
+              <h5 class="mb-0">
+                <i class="bi bi-exclamation-triangle text-warning"></i>
+                特殊備註
+              </h5>
+            </div>
+            <div class="card-body">
+              <div class="border rounded p-3 bg-light">
+                <%= simple_format(@nursing_record.special_notes) %>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+  
+  <div class="d-flex flex-wrap gap-2">
+    <%= link_to edit_nursing_record_path(@nursing_record), class: "btn btn-warning" do %>
+      <i class="bi bi-pencil"></i> 編輯護理記錄
+    <% end %>
+    
+    <%= link_to bed_path(@nursing_record.bed), class: "btn btn-outline-primary" do %>
+      <i class="bi bi-bed"></i> 查看病床
+    <% end %>
+    
+    <%= link_to nursing_records_path, class: "btn btn-secondary" do %>
+      <i class="bi bi-arrow-left"></i> 返回護理記錄列表
+    <% end %>
+    
+    <%= link_to nursing_record_path(@nursing_record), 
+        method: :delete, 
+        data: { 
+          confirm: '你確定要刪除這個護理記錄嗎？',
+          turbo_method: :delete
+        }, 
+        class: "btn btn-danger" do %>
+      <i class="bi bi-trash"></i> 刪除護理記錄
+    <% end %>
+  </div>
+</div> 

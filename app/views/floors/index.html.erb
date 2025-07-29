@@ -1,16 +1,90 @@
-<p style="color: green"><%= notice %></p>
+<% content_for :title, "樓層管理" %>
 
-<% content_for :title, "Floors" %>
+<div class="container mt-4">
+  <% if notice %>
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+      <%= notice %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  <% end %>
 
-<h1>Floors</h1>
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">
+      <i class="bi bi-building text-primary"></i>
+      樓層管理
+    </h1>
+    <%= link_to new_floor_path, class: "btn btn-primary" do %>
+      <i class="bi bi-plus-circle"></i> 新增樓層
+    <% end %>
+  </div>
 
-<div id="floors">
-  <% @floors.each do |floor| %>
-    <%= render floor %>
-    <p>
-      <%= link_to "Show this floor", floor %>
-    </p>
+  <div class="row">
+    <% @floors.each do |floor| %>
+      <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title text-primary"><%= floor.name %></h5>
+            <p class="card-text text-muted">
+              <strong>用途：</strong><%= floor.usage_text %>
+            </p>
+            
+            <div class="row text-center mb-3">
+              <div class="col-4">
+                <small class="text-muted d-block">房間</small>
+                <span class="badge bg-primary"><%= floor.rooms.count %></span>
+              </div>
+              <div class="col-4">
+                <small class="text-muted d-block">病床</small>
+                <span class="badge bg-info"><%= floor.total_bed_count %></span>
+              </div>
+              <div class="col-4">
+                <small class="text-muted d-block">可用</small>
+                <span class="badge bg-success"><%= floor.available_bed_count %></span>
+              </div>
+            </div>
+            
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              <%= link_to floor_path(floor), class: "btn btn-outline-primary btn-sm" do %>
+                <i class="bi bi-eye"></i> 查看
+              <% end %>
+              
+              <%= link_to edit_floor_path(floor), class: "btn btn-outline-warning btn-sm" do %>
+                <i class="bi bi-pencil"></i> 編輯
+              <% end %>
+              
+              <%= link_to new_floor_room_path(floor), class: "btn btn-outline-success btn-sm" do %>
+                <i class="bi bi-plus-circle"></i> 新增房間
+              <% end %>
+              
+              <% if floor.has_beds? %>
+                <button class="btn btn-outline-danger btn-sm" disabled title="無法刪除：該樓層包含病床">
+                  <i class="bi bi-trash"></i> 無法刪除
+                </button>
+              <% else %>
+                <%= link_to floor_path(floor), 
+                    method: :delete, 
+                    data: { 
+                      confirm: '你確定要刪除這個樓層嗎？',
+                      turbo_method: :delete
+                    }, 
+                    class: "btn btn-outline-danger btn-sm" do %>
+                  <i class="bi bi-trash"></i> 刪除
+                <% end %>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <% if @floors.empty? %>
+    <div class="text-center py-5">
+      <div class="text-muted">
+        <i class="bi bi-building display-1"></i>
+        <h3 class="mt-3">尚無樓層資料</h3>
+        <p class="lead">點擊上方按鈕新增第一個樓層</p>
+      </div>
+    </div>
   <% end %>
 </div>
-
-<%= link_to "New floor", new_floor_path %>

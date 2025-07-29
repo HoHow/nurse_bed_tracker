@@ -1,9 +1,8 @@
 <%= form_with(model: floor) do |form| %>
   <% if floor.errors.any? %>
-    <div style="color: red">
-      <h2><%= pluralize(floor.errors.count, "error") %> prohibited this floor from being saved:</h2>
-
-      <ul>
+    <div class="alert alert-danger">
+      <h4><%= pluralize(floor.errors.count, "error") %> prohibited this floor from being saved:</h4>
+      <ul class="mb-0">
         <% floor.errors.each do |error| %>
           <li><%= error.full_message %></li>
         <% end %>
@@ -11,17 +10,72 @@
     </div>
   <% end %>
 
-  <div>
-    <%= form.label :name, style: "display: block" %>
-    <%= form.text_field :name %>
+  <div class="mb-3">
+    <%= form.label :name, "樓層名稱", class: "form-label" do %>
+      樓層名稱 <span class="text-danger">*</span>
+    <% end %>
+    <%= form.text_field :name, 
+        class: "form-control #{'is-invalid' if floor.errors[:name].any?}", 
+        placeholder: "請輸入樓層名稱，例如：1樓、2樓、B1等" %>
+    <% if floor.errors[:name].any? %>
+      <div class="invalid-feedback">
+        <%= floor.errors[:name].join(', ') %>
+      </div>
+    <% end %>
   </div>
 
-  <div>
-    <%= form.label :usage, style: "display: block" %>
-    <%= form.text_field :usage %>
+  <div class="mb-3">
+    <%= form.label :usage, "樓層用途", class: "form-label" do %>
+      樓層用途 <span class="text-danger">*</span>
+    <% end %>
+    <%= form.select :usage, 
+        options_for_select([
+          ['一般病房', 'general'],
+          ['加護病房', 'icu'],
+          ['手術室', 'operating_room'],
+          ['門診', 'outpatient'],
+          ['急診', 'emergency'],
+          ['行政辦公室', 'administration'],
+          ['其他', 'other']
+        ], floor.usage), 
+        { prompt: "請選擇樓層用途" }, 
+        { class: "form-select #{'is-invalid' if floor.errors[:usage].any?}" } %>
+    <% if floor.errors[:usage].any? %>
+      <div class="invalid-feedback">
+        <%= floor.errors[:usage].join(', ') %>
+      </div>
+    <% end %>
   </div>
 
-  <div>
-    <%= form.submit %>
+  <div class="d-flex gap-2">
+    <%= form.submit "儲存樓層", class: "btn btn-primary" %>
+    <%= link_to floors_path, class: "btn btn-secondary" do %>
+      <i class="bi bi-arrow-left"></i> 返回樓層列表
+    <% end %>
   </div>
 <% end %>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.querySelector('form');
+  const nameField = document.querySelector('#floor_name');
+  const usageField = document.querySelector('#floor_usage');
+  const submitBtn = document.querySelector('input[type="submit"]');
+
+  function validateForm() {
+    const nameValid = nameField.value.trim() !== '';
+    const usageValid = usageField.value !== '';
+    
+    nameField.classList.toggle('is-invalid', !nameValid);
+    usageField.classList.toggle('is-invalid', !usageValid);
+    
+    submitBtn.disabled = !(nameValid && usageValid);
+  }
+
+  nameField.addEventListener('input', validateForm);
+  usageField.addEventListener('change', validateForm);
+  
+  // 初始驗證
+  validateForm();
+});
+</script>

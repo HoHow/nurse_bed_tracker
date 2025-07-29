@@ -1,0 +1,106 @@
+<% content_for :title, "護理床位追蹤系統" %>
+
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-10 text-center">
+      <div class="mb-5">
+        <h1 class="display-4 text-primary mb-4">護理床位追蹤系統</h1>
+        <p class="lead text-muted">高效管理醫院樓層與病房資訊</p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="card h-100 shadow-sm border-0">
+            <div class="card-body text-center p-5">
+              <div class="mb-4">
+                <i class="bi bi-building display-1 text-primary"></i>
+              </div>
+              <h3 class="card-title mb-3">樓層管理</h3>
+              <p class="card-text text-muted mb-4">
+                管理醫院各樓層資訊，包括樓層名稱、用途等基本資料
+              </p>
+              <%= link_to floors_path, class: "btn btn-primary btn-lg" do %>
+                <i class="bi bi-arrow-right"></i> 進入樓層管理
+              <% end %>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="card h-100 shadow-sm border-0">
+            <div class="card-body text-center p-5">
+              <div class="mb-4">
+                <i class="bi bi-door-open display-1 text-success"></i>
+              </div>
+              <h3 class="card-title mb-3">病房管理</h3>
+              <p class="card-text text-muted mb-4">
+                查看和管理各樓層的病房資訊，追蹤床位使用狀況
+              </p>
+              <%= link_to rooms_path, class: "btn btn-success btn-lg" do %>
+                <i class="bi bi-arrow-right"></i> 進入病房管理
+              <% end %>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="card h-100 shadow-sm border-0">
+            <div class="card-body text-center p-5">
+              <div class="mb-4">
+                <i class="bi bi-bed display-1 text-info"></i>
+              </div>
+              <h3 class="card-title mb-3">病床管理</h3>
+              <p class="card-text text-muted mb-4">
+                直接管理病床資訊，設定床位狀態，追蹤使用情況
+              </p>
+              <%= link_to beds_path, class: "btn btn-info btn-lg" do %>
+                <i class="bi bi-arrow-right"></i> 進入病床管理
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <div class="d-flex align-items-center p-3 bg-light rounded">
+              <i class="bi bi-check-circle-fill text-success me-3 fs-4"></i>
+              <div>
+                <h6 class="mb-1">即時更新</h6>
+                <small class="text-muted">床位狀態即時同步</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="d-flex align-items-center p-3 bg-light rounded">
+              <i class="bi bi-shield-check text-primary me-3 fs-4"></i>
+              <div>
+                <h6 class="mb-1">安全可靠</h6>
+                <small class="text-muted">資料安全保護</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="d-flex align-items-center p-3 bg-light rounded">
+              <i class="bi bi-phone text-info me-3 fs-4"></i>
+              <div>
+                <h6 class="mb-1">行動友善</h6>
+                <small class="text-muted">支援手機平板</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="d-flex align-items-center p-3 bg-light rounded">
+              <i class="bi bi-graph-up text-warning me-3 fs-4"></i>
+              <div>
+                <h6 class="mb-1">智能管理</h6>
+                <small class="text-muted">防止誤刪重要資料</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div> 

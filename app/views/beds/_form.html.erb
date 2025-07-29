@@ -1,0 +1,162 @@
+<%= form_with(model: bed) do |form| %>
+  <% if bed.errors.any? %>
+    <div class="alert alert-danger">
+      <h4><%= pluralize(bed.errors.count, "error") %> prohibited this bed from being saved:</h4>
+      <ul class="mb-0">
+        <% bed.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <!-- 基本資料 -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="mb-0"><i class="bi bi-bed text-primary"></i> 基本資料</h5>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="mb-3">
+            <%= form.label :bed_number, "病床號碼", class: "form-label" do %>
+              病床號碼 <span class="text-danger">*</span>
+            <% end %>
+            <%= form.text_field :bed_number, class: "form-control #{'is-invalid' if bed.errors[:bed_number].any?}", 
+                placeholder: "請輸入病床號碼" %>
+            <% if bed.errors[:bed_number].any? %>
+              <div class="invalid-feedback">
+                <%= bed.errors[:bed_number].join(', ') %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="mb-3">
+            <%= form.label :room_id, "房間", class: "form-label" do %>
+              房間 <span class="text-danger">*</span>
+            <% end %>
+            <%= form.collection_select :room_id, Room.all, :id, :room_number_with_floor, 
+                { prompt: "請選擇房間", selected: bed.room_id }, 
+                { class: "form-select #{'is-invalid' if bed.errors[:room_id].any?}" } %>
+            <% if bed.errors[:room_id].any? %>
+              <div class="invalid-feedback">
+                <%= bed.errors[:room_id].join(', ') %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+      <div class="mb-3">
+        <%= form.label :status, "狀態", class: "form-label" do %>
+          狀態 <span class="text-danger">*</span>
+        <% end %>
+        <%= form.select :status, 
+            options_for_select([
+              ['可用', 'available'],
+              ['已佔用', 'occupied'],
+              ['已預約', 'reserved'],
+              ['維護中', 'maintenance']
+            ], bed.status), 
+            { prompt: "請選擇狀態" }, 
+            { class: "form-select #{'is-invalid' if bed.errors[:status].any?}", id: "bed_status" } %>
+        <% if bed.errors[:status].any? %>
+          <div class="invalid-feedback">
+            <%= bed.errors[:status].join(', ') %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- 病人選擇 -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="mb-0"><i class="bi bi-person text-success"></i> 病人選擇</h5>
+    </div>
+    <div class="card-body">
+      <div class="mb-3">
+        <%= form.label :patient_id, "選擇病人", class: "form-label" %>
+        <%= form.collection_select :patient_id, Patient.active.order(:name), :id, :name, 
+            { prompt: "請選擇病人（可選）", selected: bed.patient_id }, 
+            { class: "form-select", id: "bed_patient_id" } %>
+        <div class="form-text">
+          選擇病人後，該病人將被分配到這個病床，狀態會自動改為「已佔用」。如果病人已有其他病床，系統會自動處理關聯。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 住院資料 -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="mb-0"><i class="bi bi-calendar text-info"></i> 住院資料</h5>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="mb-3">
+            <%= form.label :admission_date, "入院日期", class: "form-label" %>
+            <%= form.date_field :admission_date, class: "form-control" %>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="mb-3">
+            <%= form.label :discharge_date, "出院日期", class: "form-label" %>
+            <%= form.date_field :discharge_date, class: "form-control" %>
+          </div>
+        </div>
+      </div>
+      
+      <div class="row">
+        <div class="col-md-6">
+          <div class="mb-3">
+            <%= form.label :doctor_name, "主治醫師", class: "form-label" %>
+            <%= form.text_field :doctor_name, class: "form-control", placeholder: "請輸入主治醫師姓名" %>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="mb-3">
+            <%= form.label :nurse_name, "護理師", class: "form-label" %>
+            <%= form.text_field :nurse_name, class: "form-control", placeholder: "請輸入護理師姓名" %>
+          </div>
+        </div>
+      </div>
+      
+      <div class="mb-3">
+        <%= form.label :diagnosis, "診斷", class: "form-label" %>
+        <%= form.text_area :diagnosis, class: "form-control", rows: 3, placeholder: "請輸入診斷內容" %>
+      </div>
+      
+      <div class="mb-3">
+        <%= form.label :notes, "備註", class: "form-label" %>
+        <%= form.text_area :notes, class: "form-control", rows: 3, placeholder: "請輸入備註" %>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <%= form.submit "儲存", class: "btn btn-primary" %>
+    <% if bed.room_id.present? %>
+      <%= link_to "返回", room_path(bed.room), class: "btn btn-secondary" %>
+    <% else %>
+      <%= link_to "返回", beds_path, class: "btn btn-secondary" %>
+    <% end %>
+  </div>
+<% end %>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const patientSelect = document.getElementById('bed_patient_id');
+  const statusSelect = document.getElementById('bed_status');
+  
+  if (patientSelect && statusSelect) {
+    patientSelect.addEventListener('change', function() {
+      if (this.value && this.value !== '') {
+        // 如果選擇了病人，自動將狀態設為已佔用
+        statusSelect.value = 'occupied';
+      }
+    });
+  }
+});
+</script> 

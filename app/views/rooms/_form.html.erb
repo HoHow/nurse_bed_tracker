@@ -1,0 +1,69 @@
+<% 
+  # 決定表單的URL
+  if local_assigns[:floor]&.present?
+    form_url = floor_rooms_path(local_assigns[:floor])
+  else
+    form_url = rooms_path
+  end
+%>
+
+<%= form_with(model: room, url: form_url, local: true) do |form| %>
+  <% if room.errors.any? %>
+    <div class="alert alert-danger">
+      <h4><%= pluralize(room.errors.count, "error") %> prohibited this room from being saved:</h4>
+      <ul class="mb-0">
+        <% room.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="mb-3">
+    <%= form.label :room_number, "房間號碼", class: "form-label" do %>
+      房間號碼 <span class="text-danger">*</span>
+    <% end %>
+    <%= form.text_field :room_number, class: "form-control #{'is-invalid' if room.errors[:room_number].any?}", 
+        placeholder: "請輸入房間號碼", required: true %>
+    <% if room.errors[:room_number].any? %>
+      <div class="invalid-feedback">
+        <%= room.errors[:room_number].join(', ') %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="mb-3">
+    <%= form.label :floor_id, "樓層", class: "form-label" do %>
+      樓層 <span class="text-danger">*</span>
+    <% end %>
+    <% 
+      selected_floor_id = room.floor_id
+      if local_assigns[:floor] && local_assigns[:floor].present?
+        selected_floor_id = local_assigns[:floor].id
+      end
+    %>
+    <%= form.collection_select :floor_id, Floor.all, :id, :name, 
+        { prompt: "請選擇樓層", selected: selected_floor_id }, 
+        { class: "form-select #{'is-invalid' if room.errors[:floor_id].any?}", required: true } %>
+    <% if room.errors[:floor_id].any? %>
+      <div class="invalid-feedback">
+        <%= room.errors[:floor_id].join(', ') %>
+      </div>
+    <% end %>
+  </div>
+
+  <% if local_assigns[:floor]&.present? || local_assigns[:return_to] == 'floor' %>
+    <%= form.hidden_field :return_to, value: 'floor' %>
+  <% end %>
+
+  <div class="d-flex gap-2">
+    <%= form.submit "儲存", class: "btn btn-primary", data: { disable_with: "儲存中..." } %>
+    <% if local_assigns[:floor]&.present? %>
+      <%= link_to "返回", floor_path(local_assigns[:floor]), class: "btn btn-secondary" %>
+    <% elsif local_assigns[:return_to] == 'floor' && room.floor&.present? %>
+      <%= link_to "返回", floor_path(room.floor), class: "btn btn-secondary" %>
+    <% else %>
+      <%= link_to "返回", rooms_path, class: "btn btn-secondary" %>
+    <% end %>
+  </div>
+<% end %>

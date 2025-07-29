@@ -1,0 +1,175 @@
+<%= form_with(model: nursing_appointment) do |form| %>
+  <% if nursing_appointment.errors.any? %>
+    <div class="alert alert-danger">
+      <h4><%= pluralize(nursing_appointment.errors.count, "error") %> prohibited this nursing appointment from being saved:</h4>
+      <ul class="mb-0">
+        <% nursing_appointment.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <!-- 基本資料 -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="mb-0"><i class="bi bi-calendar-check text-primary"></i> 基本資料</h5>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="mb-3">
+            <%= form.label :bed_id, "病床", class: "form-label" do %>
+              病床 <span class="text-danger">*</span>
+            <% end %>
+            <%= form.collection_select :bed_id, Bed.includes(:room, :patient).order(:bed_number), :id, :bed_number, 
+                { prompt: "請選擇病床", selected: nursing_appointment.bed_id }, 
+                { class: "form-select #{'is-invalid' if nursing_appointment.errors[:bed_id].any?}" } %>
+            <% if nursing_appointment.errors[:bed_id].any? %>
+              <div class="invalid-feedback">
+                <%= nursing_appointment.errors[:bed_id].join(', ') %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="mb-3">
+            <%= form.label :patient_id, "病人", class: "form-label" do %>
+              病人 <span class="text-danger">*</span>
+            <% end %>
+            <%= form.collection_select :patient_id, Patient.active.order(:name), :id, :name, 
+                { prompt: "請選擇病人", selected: nursing_appointment.patient_id }, 
+                { class: "form-select #{'is-invalid' if nursing_appointment.errors[:patient_id].any?}" } %>
+            <% if nursing_appointment.errors[:patient_id].any? %>
+              <div class="invalid-feedback">
+                <%= nursing_appointment.errors[:patient_id].join(', ') %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+      
+      <div class="row">
+        <div class="col-md-6">
+          <div class="mb-3">
+            <%= form.label :scheduled_time, "預約時間", class: "form-label" do %>
+              預約時間 <span class="text-danger">*</span>
+            <% end %>
+            <%= form.datetime_local_field :scheduled_time, class: "form-control #{'is-invalid' if nursing_appointment.errors[:scheduled_time].any?}" %>
+            <% if nursing_appointment.errors[:scheduled_time].any? %>
+              <div class="invalid-feedback">
+                <%= nursing_appointment.errors[:scheduled_time].join(', ') %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="mb-3">
+            <%= form.label :nurse_name, "護理師姓名", class: "form-label" do %>
+              護理師姓名 <span class="text-danger">*</span>
+            <% end %>
+            <%= form.text_field :nurse_name, class: "form-control #{'is-invalid' if nursing_appointment.errors[:nurse_name].any?}", 
+                placeholder: "請輸入護理師姓名" %>
+            <% if nursing_appointment.errors[:nurse_name].any? %>
+              <div class="invalid-feedback">
+                <%= nursing_appointment.errors[:nurse_name].join(', ') %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+      
+      <div class="row">
+        <div class="col-md-6">
+          <div class="mb-3">
+            <%= form.label :appointment_type, "預約類型", class: "form-label" do %>
+              預約類型 <span class="text-danger">*</span>
+            <% end %>
+            <%= form.select :appointment_type, 
+                options_for_select(NursingAppointment.appointment_type_options, nursing_appointment.appointment_type), 
+                { prompt: "請選擇預約類型" }, 
+                { class: "form-select #{'is-invalid' if nursing_appointment.errors[:appointment_type].any?}" } %>
+            <% if nursing_appointment.errors[:appointment_type].any? %>
+              <div class="invalid-feedback">
+                <%= nursing_appointment.errors[:appointment_type].join(', ') %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="mb-3">
+            <%= form.label :priority, "優先級", class: "form-label" do %>
+              優先級 <span class="text-danger">*</span>
+            <% end %>
+            <%= form.select :priority, 
+                options_for_select(NursingAppointment.priority_options, nursing_appointment.priority), 
+                { prompt: "請選擇優先級" }, 
+                { class: "form-select #{'is-invalid' if nursing_appointment.errors[:priority].any?}" } %>
+            <% if nursing_appointment.errors[:priority].any? %>
+              <div class="invalid-feedback">
+                <%= nursing_appointment.errors[:priority].join(', ') %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 待辦事項 -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="mb-0"><i class="bi bi-list-check text-success"></i> 待辦事項</h5>
+    </div>
+    <div class="card-body">
+      <div class="mb-3">
+        <%= form.label :todo_items, "待辦事項", class: "form-label" %>
+        <%= form.text_area :todo_items, class: "form-control", rows: 4, 
+            placeholder: "請輸入待辦事項，例如：&#10;- 測量血壓&#10;- 給藥（阿斯匹靈 100mg）&#10;- 更換點滴&#10;- 檢查傷口" %>
+        <div class="form-text">
+          請詳細列出需要執行的護理項目，每項一行
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 備註 -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="mb-0"><i class="bi bi-sticky text-info"></i> 備註</h5>
+    </div>
+    <div class="card-body">
+      <div class="mb-3">
+        <%= form.label :notes, "備註", class: "form-label" %>
+        <%= form.text_area :notes, class: "form-control", rows: 3, 
+            placeholder: "請輸入備註或特殊注意事項..." %>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <%= form.submit "儲存", class: "btn btn-primary", data: { disable_with: "儲存中..." } %>
+    <% if request.referer&.include?('beds/') && nursing_appointment.bed_id.present? %>
+      <%= link_to "返回", bed_path(nursing_appointment.bed), class: "btn btn-secondary" %>
+    <% else %>
+      <%= link_to "返回", nursing_appointments_path, class: "btn btn-secondary" %>
+    <% end %>
+  </div>
+<% end %>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const bedSelect = document.getElementById('nursing_appointment_bed_id');
+  const patientSelect = document.getElementById('nursing_appointment_patient_id');
+  
+  if (bedSelect && patientSelect) {
+    bedSelect.addEventListener('change', function() {
+      // 當選擇病床時，自動選擇對應的病人
+      const selectedOption = this.options[this.selectedIndex];
+      if (selectedOption && selectedOption.dataset.patientId) {
+        patientSelect.value = selectedOption.dataset.patientId;
+      }
+    });
+  }
+});
+</script> 

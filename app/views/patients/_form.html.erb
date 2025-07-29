@@ -1,0 +1,212 @@
+<%= form_with(model: patient) do |form| %>
+  <% if patient.errors.any? %>
+    <div class="alert alert-danger">
+      <h4><%= pluralize(patient.errors.count, "error") %> prohibited this patient from being saved:</h4>
+      <ul class="mb-0">
+        <% patient.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <!-- 基本資料 -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="mb-0"><i class="bi bi-person text-primary"></i> 基本資料</h5>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="mb-3">
+            <%= form.label :name, "病人姓名", class: "form-label" do %>
+              病人姓名 <span class="text-danger">*</span>
+            <% end %>
+            <%= form.text_field :name, class: "form-control #{'is-invalid' if patient.errors[:name].any?}", 
+                placeholder: "請輸入病人姓名", required: true %>
+            <% if patient.errors[:name].any? %>
+              <div class="invalid-feedback">
+                <%= patient.errors[:name].join(', ') %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="mb-3">
+            <%= form.label :patient_id, "病人ID", class: "form-label" do %>
+              病人ID <span class="text-danger">*</span>
+            <% end %>
+            <%= form.text_field :patient_id, class: "form-control #{'is-invalid' if patient.errors[:patient_id].any?}", 
+                placeholder: "請輸入病人ID", required: true %>
+            <% if patient.errors[:patient_id].any? %>
+              <div class="invalid-feedback">
+                <%= patient.errors[:patient_id].join(', ') %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+      
+      <div class="row">
+        <div class="col-md-3">
+          <div class="mb-3">
+            <%= form.label :gender, "性別", class: "form-label" %>
+            <%= form.select :gender, 
+                options_for_select([
+                  ['男', 'male'],
+                  ['女', 'female'],
+                  ['其他', 'other']
+                ], patient.gender), 
+                { prompt: "請選擇性別" }, 
+                { class: "form-select" } %>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="mb-3">
+            <%= form.label :age, "年齡", class: "form-label" %>
+            <%= form.number_field :age, class: "form-control", placeholder: "請輸入年齡", min: 0, max: 150 %>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="mb-3">
+            <%= form.label :blood_type, "血型", class: "form-label" %>
+            <%= form.select :blood_type, 
+                options_for_select([
+                  ['A+', 'A+'],
+                  ['A-', 'A-'],
+                  ['B+', 'B+'],
+                  ['B-', 'B-'],
+                  ['AB+', 'AB+'],
+                  ['AB-', 'AB-'],
+                  ['O+', 'O+'],
+                  ['O-', 'O-']
+                ], patient.blood_type), 
+                { prompt: "請選擇血型" }, 
+                { class: "form-select" } %>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="mb-3">
+            <%= form.label :department, "科別", class: "form-label" %>
+            <%= form.select :department, 
+                options_for_select(Patient.department_options, patient.department), 
+                { prompt: "請選擇科別" }, 
+                { class: "form-select" } %>
+          </div>
+        </div>
+      </div>
+      
+      <div class="mb-3">
+        <%= form.label :phone, "聯絡電話", class: "form-label" %>
+        <%= form.telephone_field :phone, class: "form-control", placeholder: "請輸入聯絡電話" %>
+      </div>
+    </div>
+  </div>
+
+  <!-- 緊急聯絡人 -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="mb-0"><i class="bi bi-telephone text-success"></i> 緊急聯絡人</h5>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="mb-3">
+            <%= form.label :emergency_contact, "緊急聯絡人姓名", class: "form-label" %>
+            <%= form.text_field :emergency_contact, class: "form-control", placeholder: "請輸入緊急聯絡人姓名" %>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="mb-3">
+            <%= form.label :emergency_phone, "緊急聯絡電話", class: "form-label" %>
+            <%= form.telephone_field :emergency_phone, class: "form-control", placeholder: "請輸入緊急聯絡電話" %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 保險資料 -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="mb-0"><i class="bi bi-shield text-info"></i> 保險資料</h5>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="mb-3">
+            <%= form.label :insurance_provider, "保險公司", class: "form-label" %>
+            <%= form.text_field :insurance_provider, class: "form-control", placeholder: "請輸入保險公司" %>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="mb-3">
+            <%= form.label :insurance_number, "保險號碼", class: "form-label" %>
+            <%= form.text_field :insurance_number, class: "form-control", placeholder: "請輸入保險號碼" %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 醫療團隊 -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="mb-0"><i class="bi bi-people text-warning"></i> 醫療團隊</h5>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="mb-3">
+            <%= form.label :primary_doctor, "主治醫師", class: "form-label" %>
+            <%= form.text_field :primary_doctor, class: "form-control", placeholder: "請輸入主治醫師姓名" %>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="mb-3">
+            <%= form.label :primary_nurse, "護理師", class: "form-label" %>
+            <%= form.text_field :primary_nurse, class: "form-control", placeholder: "請輸入護理師姓名" %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 醫療記錄 -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="mb-0"><i class="bi bi-clipboard2-pulse text-danger"></i> 醫療記錄</h5>
+    </div>
+    <div class="card-body">
+      <div class="mb-3">
+        <%= form.label :medical_history, "醫療記錄", class: "form-label" %>
+        <%= form.text_area :medical_history, class: "form-control", rows: 4, placeholder: "請輸入醫療記錄" %>
+      </div>
+      
+      <div class="mb-3">
+        <%= form.label :allergies, "過敏記錄", class: "form-label" %>
+        <%= form.text_area :allergies, class: "form-control", rows: 3, placeholder: "請輸入過敏記錄" %>
+      </div>
+    </div>
+  </div>
+
+  <!-- 備註 -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="mb-0"><i class="bi bi-sticky text-info"></i> 備註</h5>
+    </div>
+    <div class="card-body">
+      <div class="mb-3">
+        <%= form.label :notes, "備註", class: "form-label" %>
+        <%= form.text_area :notes, class: "form-control", rows: 3, placeholder: "請輸入備註" %>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <%= form.submit "儲存", class: "btn btn-primary", data: { disable_with: "儲存中..." } %>
+    <%= link_to patients_path, class: "btn btn-secondary" do %>
+      <i class="bi bi-arrow-left"></i> 返回病人列表
+    <% end %>
+  </div>
+<% end %> 

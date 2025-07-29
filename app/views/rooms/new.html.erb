@@ -1,0 +1,29 @@
+<% content_for :title, "新增病房" %>
+
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card shadow-sm">
+        <div class="card-header">
+          <h2 class="mb-0">
+            <% if @floor&.present? %>
+              為 <%= @floor.name %> 新增病房
+            <% else %>
+              新增病房
+            <% end %>
+          </h2>
+        </div>
+        <div class="card-body">
+          <% if alert %>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+              <%= alert %>
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          <% end %>
+          
+          <%= render "form", room: @room, floor: @floor %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

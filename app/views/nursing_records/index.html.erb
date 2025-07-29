@@ -1,0 +1,145 @@
+<% content_for :title, "護理記錄管理" %>
+
+<div class="container mt-4">
+  <% if notice %>
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+      <%= notice %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  <% end %>
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">
+      <i class="bi bi-clipboard2-pulse text-primary"></i>
+      護理記錄管理
+    </h1>
+    <%= link_to new_nursing_record_path, class: "btn btn-primary" do %>
+      <i class="bi bi-plus-circle"></i> 新增護理記錄
+    <% end %>
+  </div>
+
+  <!-- 搜尋和篩選功能 -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <%= form_with(url: nursing_records_path, method: :get, local: true, class: "row g-3") do |form| %>
+        <div class="col-md-3">
+          <%= form.text_field :nurse_name, value: params[:nurse_name], 
+              class: "form-control", 
+              placeholder: "搜尋護理師..." %>
+        </div>
+        <div class="col-md-3">
+          <%= form.select :record_type, 
+              options_for_select([['全部類型', '']] + NursingRecord.record_type_options, params[:record_type]), 
+              {}, { class: "form-select" } %>
+        </div>
+        <div class="col-md-2">
+          <%= form.date_field :start_date, value: params[:start_date], 
+              class: "form-control", placeholder: "開始日期" %>
+        </div>
+        <div class="col-md-2">
+          <%= form.date_field :end_date, value: params[:end_date], 
+              class: "form-control", placeholder: "結束日期" %>
+        </div>
+        <div class="col-md-2">
+          <%= form.submit "搜尋", class: "btn btn-outline-primary me-2" %>
+          <%= link_to "清除", nursing_records_path, class: "btn btn-outline-secondary" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="row">
+    <% @nursing_records.each do |record| %>
+      <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <h5 class="card-title text-primary">
+                <i class="bi bi-clipboard2-pulse"></i>
+                <%= record.record_type_text %>
+              </h5>
+              <span class="badge bg-<%= record.record_type_color %>">
+                <%= record.record_type_text %>
+              </span>
+            </div>
+            
+            <p class="card-text text-muted">
+              <strong>病床：</strong><%= record.bed.bed_number %>
+            </p>
+            <p class="card-text text-muted">
+              <strong>病人：</strong><%= record.patient.name %>
+            </p>
+            <p class="card-text text-muted">
+              <strong>護理師：</strong><%= record.nurse_name %>
+            </p>
+            <p class="card-text text-muted">
+              <strong>時間：</strong><%= record.check_time_display %>
+            </p>
+            
+            <div class="row text-center mb-3">
+              <div class="col-6">
+                <small class="text-muted d-block">病人狀況</small>
+                <span class="badge bg-<%= record.patient_condition_color %>">
+                  <%= record.patient_condition_text %>
+                </span>
+              </div>
+              <div class="col-6">
+                <small class="text-muted d-block">記錄類型</small>
+                <span class="badge bg-<%= record.record_type_color %>">
+                  <%= record.record_type_text %>
+                </span>
+              </div>
+            </div>
+            
+            <% if record.medication_given.present? || record.injection_given.present? || record.treatment_given.present? %>
+              <div class="border rounded p-3 bg-light mb-3">
+                <h6 class="text-success mb-2">
+                  <i class="bi bi-pills"></i> 護理項目
+                </h6>
+                <% if record.medication_given.present? %>
+                  <p class="mb-1"><strong>給藥：</strong><%= record.medication_given %></p>
+                <% end %>
+                <% if record.injection_given.present? %>
+                  <p class="mb-1"><strong>注射：</strong><%= record.injection_given %></p>
+                <% end %>
+                <% if record.treatment_given.present? %>
+                  <p class="mb-0"><strong>治療：</strong><%= record.treatment_given %></p>
+                <% end %>
+              </div>
+            <% end %>
+            
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              <%= link_to nursing_record_path(record), class: "btn btn-outline-primary btn-sm" do %>
+                <i class="bi bi-eye"></i> 查看
+              <% end %>
+              
+              <%= link_to edit_nursing_record_path(record), class: "btn btn-outline-warning btn-sm" do %>
+                <i class="bi bi-pencil"></i> 編輯
+              <% end %>
+              
+              <%= link_to nursing_record_path(record), 
+                  method: :delete, 
+                  data: { 
+                    confirm: '你確定要刪除這個護理記錄嗎？',
+                    turbo_method: :delete
+                  }, 
+                  class: "btn btn-outline-danger btn-sm" do %>
+                <i class="bi bi-trash"></i> 刪除
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <% if @nursing_records.empty? %>
+    <div class="text-center py-5">
+      <div class="text-muted">
+        <i class="bi bi-clipboard2-pulse display-1"></i>
+        <h3 class="mt-3">尚無護理記錄</h3>
+        <p class="lead">點擊上方按鈕新增第一個護理記錄</p>
+      </div>
+    </div>
+  <% end %>
+</div> 
