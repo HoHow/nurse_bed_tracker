@@ -32,3 +32,14 @@
 
 # Ignore master key for decrypting credentials and more.
 /config/master.key
+
+# 忽略 SQLite 資料庫檔案
+/db/*.sqlite3
+/db/*.sqlite3-journal
+/db/*.db
+
+# 忽略 schema.rb（如果你不想 commit 真正的 schema）
+# db/schema.rb
+
+# 保留 example 檔案
+!/db/schema.rb.example
